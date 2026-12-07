@@ -1,4 +1,4 @@
-"""Build both SA_CS DLL variants with 32-bit MinGW-w64."""
+"""Build both SA_FireControl DLL variants with 32-bit MinGW-w64."""
 
 import os
 from pathlib import Path
@@ -26,7 +26,7 @@ def main():
 
     dist = root / "dist"
     dist.mkdir(exist_ok=True)
-    for filename, flags in (("SA_CS.dll", []), ("SA_CS_NoLog.dll", ["-DSA_CS_NO_LOG"])):
+    for filename, flags in (("SA_FireControl.dll", []), ("SA_FireControl_NoLog.dll", ["-DSA_FIRECONTROL_NO_LOG"])):
         subprocess.run(
             [compiler, "-std=c++17", "-O2", "-Wall", "-Wextra", "-fno-exceptions", "-fno-rtti",
              "-fno-asynchronous-unwind-tables", "-fno-builtin", "-shared", *flags,

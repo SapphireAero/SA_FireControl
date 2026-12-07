@@ -156,7 +156,7 @@ const void* FindRepairTarget(const void* unit, const void* owner, const void* we
 }
 }
 
-extern "C" __declspec(dllexport) DWORD __cdecl SA_CS_AcquireRepairTarget(const Registers* regs)
+extern "C" __declspec(dllexport) DWORD __cdecl SA_FireControl_AcquireRepairTarget(const Registers* regs)
 {
     const int mode = Read<int>(kSessionMode);
     if (mode != 0 && mode != 5) return 0; // Campaign and skirmish.

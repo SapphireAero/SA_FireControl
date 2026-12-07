@@ -592,10 +592,13 @@ bool MultiplayerEnabled()
     wchar_t path[MAX_PATH];
     DWORD length = GetModuleFileNameW(nullptr, path, MAX_PATH);
     while (length && length < MAX_PATH && path[length - 1] != L'\\') --length;
-    constexpr wchar_t ini[] = L"SA_CS.ini";
+    constexpr wchar_t ini[] = L"SA_FireControl.ini";
     enabled = 0;
     if (!length || length + sizeof(ini) / sizeof(wchar_t) > MAX_PATH) return false;
     lstrcpyW(path + length, ini);
+    const DWORD attributes = GetFileAttributesW(path);
+    if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_DIRECTORY))
+        lstrcpyW(path + length, L"SA_CS.ini");
     enabled = GetPrivateProfileIntW(L"FireControl", L"EnableMultiplayer", 1, path) == 1;
     return enabled != 0;
 }
@@ -668,13 +671,13 @@ void* ResolveTarget(ObjectTarget& target)
 
 void LogNetworkAttack(Motion motion)
 {
-#ifndef SA_CS_NO_LOG
-    const auto file = CreateFileW(L"SA_CS.log", FILE_APPEND_DATA, FILE_SHARE_READ, nullptr,
+#ifndef SA_FIRECONTROL_NO_LOG
+    const auto file = CreateFileW(L"SA_FireControl.log", FILE_APPEND_DATA, FILE_SHARE_READ, nullptr,
         OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file == INVALID_HANDLE_VALUE) return;
-    const char* message = motion == Motion::Move ? "SA_CS: Queued native multiplayer moving fire-control attack.\r\n" :
-        motion == Motion::AttackMove ? "SA_CS: Queued native multiplayer CS fire-control attack.\r\n" :
-        "SA_CS: Queued native multiplayer fire-control attack.\r\n";
+    const char* message = motion == Motion::Move ? "SA_FireControl: Queued native multiplayer moving fire-control attack.\r\n" :
+        motion == Motion::AttackMove ? "SA_FireControl: Queued native multiplayer CS fire-control attack.\r\n" :
+        "SA_FireControl: Queued native multiplayer fire-control attack.\r\n";
     DWORD written = 0;
     WriteFile(file, message, lstrlenA(message), &written, nullptr);
     CloseHandle(file);
@@ -684,7 +687,7 @@ void LogNetworkAttack(Motion motion)
 }
 }
 
-extern "C" __declspec(dllexport) DWORD __cdecl SA_CS_RankTarget(const Registers* regs)
+extern "C" __declspec(dllexport) DWORD __cdecl SA_FireControl_RankTarget(const Registers* regs)
 {
     auto& score = *reinterpret_cast<int*>(regs->ebp);
     if (!score) return 0;
@@ -716,7 +719,7 @@ extern "C" __declspec(dllexport) DWORD __cdecl SA_CS_RankTarget(const Registers*
     return 0;
 }
 
-extern "C" __declspec(dllexport) DWORD __cdecl SA_CS_FinishThreatScan(const Registers* regs)
+extern "C" __declspec(dllexport) DWORD __cdecl SA_FireControl_FinishThreatScan(const Registers* regs)
 {
     const auto attacker = reinterpret_cast<const void*>(regs->esi);
     // The native scan can return after the inner rings. Check the rest of its existing
@@ -724,7 +727,7 @@ extern "C" __declspec(dllexport) DWORD __cdecl SA_CS_FinishThreatScan(const Regi
     return OfflineScanRole(attacker, regs->esp) == Role::Unchanged ? 0 : kContinueThreatScan;
 }
 
-extern "C" __declspec(dllexport) DWORD __cdecl SA_CS_BeginThreatScan(const Registers* regs)
+extern "C" __declspec(dllexport) DWORD __cdecl SA_FireControl_BeginThreatScan(const Registers* regs)
 {
     scan = {};
     const auto attacker = reinterpret_cast<const void*>(regs->ecx);
@@ -755,7 +758,7 @@ extern "C" __declspec(dllexport) DWORD __cdecl SA_CS_BeginThreatScan(const Regis
     return 0;
 }
 
-extern "C" __declspec(dllexport) DWORD __cdecl SA_CS_EndThreatScan(const Registers* regs)
+extern "C" __declspec(dllexport) DWORD __cdecl SA_FireControl_EndThreatScan(const Registers* regs)
 {
     if (!scan.attacker || regs->esp + 0x6C != scan.entryStack) return 0;
     const auto finished = scan;
@@ -779,7 +782,7 @@ extern "C" __declspec(dllexport) DWORD __cdecl SA_CS_EndThreatScan(const Registe
     return 0;
 }
 
-extern "C" __declspec(dllexport) DWORD __cdecl SA_CS_SendNetworkAttacks(const Registers*)
+extern "C" __declspec(dllexport) DWORD __cdecl SA_FireControl_SendNetworkAttacks(const Registers*)
 {
     if (!pendingCount) return 0;
     const auto player = NetworkPlayer(Read<int>(kSessionMode));

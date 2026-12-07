@@ -1,10 +1,12 @@
-# SA_CS
+# SA_FireControl
 
-适用于《心灵终结》3.3.6。本文对应 SA_CS 1.0.0。战役和单机遭遇战支持下列全部功能，联机火控默认开启。
+适用于《心灵终结》3.3.6。本文对应 SA_FireControl 1.0.0。战役和单机遭遇战支持下列全部功能，联机火控默认开启。
 
 ## 安装
 
-从 GitHub Release 下载常规版 `SA_CS.dll` 或无日志版 `SA_CS_NoLog.dll`，将所选 DLL 放到由 Syringe 启动的《心灵终结》3.3.6 游戏目录中。每个游戏目录只安装一个版本，启动游戏后生效。
+从 GitHub Release 下载常规版 `SA_FireControl.dll` 或无日志版 `SA_FireControl_NoLog.dll`，将所选 DLL 放到由 Syringe 启动的《心灵终结》3.3.6 游戏目录中。每个游戏目录只安装一个版本，启动游戏后生效。
+
+从旧版升级时，先移走旧的 `SA_CS.dll` 或 `SA_CS_NoLog.dll`，避免重复加载。建议将旧的 `SA_CS.ini` 改名为 `SA_FireControl.ini`；如果没有新文件，插件仍会读取旧文件。
 
 ## 火力控制
 
@@ -69,7 +71,7 @@ IFV、AMC、长剑在狙击手、海豹突击队和守卫大兵三种载员模�
 
 ## 联机火控（实验功能）
 
-联机火控默认开启。需要关闭时，在游戏目录的 `SA_CS.ini` 中加入下列设置，然后重启游戏。队友和对手可以使用纯净端。
+联机火控默认开启。需要关闭时，在游戏目录的 `SA_FireControl.ini` 中加入下列设置，然后重启游戏。队友和对手可以使用纯净端。
 
 ```ini
 [FireControl]
@@ -82,4 +84,4 @@ EnableMultiplayer=0
 
 ## 许可证
 
-本项目源码、构建脚本及发布的 SA_CS DLL 采用 GNU General Public License v3.0（仅限第 3 版，`GPL-3.0-only`）。完整许可见 [LICENSE](LICENSE)。游戏、Syringe 和 Ares 依各自的许可分发。
+本项目源码、构建脚本及发布的 SA_FireControl DLL 采用 GNU General Public License v3.0（仅限第 3 版，`GPL-3.0-only`）。完整许可见 [LICENSE](LICENSE)。游戏、Syringe 和 Ares 依各自的许可分发。

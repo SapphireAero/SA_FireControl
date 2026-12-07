@@ -10,15 +10,15 @@ constexpr unsigned kClearMegaMissionData = 0x4A8;
 
 enum class SessionMode : int { Campaign = 0, Skirmish = 5 };
 
-#ifndef SA_CS_NO_LOG
+#ifndef SA_FIRECONTROL_NO_LOG
 void LogFirstCancellation()
 {
     static bool logged = false;
     if (logged) return;
-    const auto file = CreateFileW(L"SA_CS.log", FILE_APPEND_DATA, FILE_SHARE_READ,
+    const auto file = CreateFileW(L"SA_FireControl.log", FILE_APPEND_DATA, FILE_SHARE_READ,
         nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file == INVALID_HANDLE_VALUE) return;
-    constexpr char message[] = "SA_CS: Stop cancelled an active attack-move task.\r\n";
+    constexpr char message[] = "SA_FireControl: Stop cancelled an active attack-move task.\r\n";
     DWORD written = 0;
     logged = WriteFile(file, message, sizeof(message) - 1, &written, nullptr) != FALSE;
     CloseHandle(file);
@@ -33,7 +33,7 @@ bool IsInAttackMove(const void* unit)
     return VirtualMethod<IsAttackMove>(unit, kMegaMissionIsAttackMove)(unit);
 }
 
-extern "C" __declspec(dllexport) DWORD __cdecl SA_CS_StopAttackMove(const Registers* regs)
+extern "C" __declspec(dllexport) DWORD __cdecl SA_FireControl_StopAttackMove(const Registers* regs)
 {
     // A simulation change requires agreement between peers. Keep the first version offline.
     const auto mode = Read<SessionMode>(kSessionModeAddress);
@@ -44,7 +44,7 @@ extern "C" __declspec(dllexport) DWORD __cdecl SA_CS_StopAttackMove(const Regist
 
     using ClearMegaMission = void (__attribute__((thiscall)) *)(void*);
     VirtualMethod<ClearMegaMission>(unit, kClearMegaMissionData)(unit);
-#ifndef SA_CS_NO_LOG
+#ifndef SA_FIRECONTROL_NO_LOG
     LogFirstCancellation();
 #endif
     return 0; // Run the original Stop handler to finish stopping the unit.
